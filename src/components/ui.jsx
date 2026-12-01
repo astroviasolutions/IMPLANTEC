@@ -19,7 +19,7 @@ export const Empty = ({ children }) => <div className="text-center text-slate-50
 export const PageHead = ({ title, sub, children }) => (
   <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div><h1 className="font-serif text-3xl text-ink">{title}</h1>{sub && <p className="text-sm text-slate-500 mt-0.5">{sub}</p>}</div>
-    <div className="flex gap-2">{children}</div>
+    <div className="flex flex-wrap gap-2">{children}</div>
   </div>
 )
 export const Stat = ({ label, value, hint, accent }) => (

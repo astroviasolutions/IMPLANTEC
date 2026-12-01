@@ -60,7 +60,8 @@ const TERMOS = {
 export default function Pacientes() {
   const { rows, save, remove } = useTable('patients'), { rows: terms } = useTable('signed_terms'), { rows: aps } = useTable('appointments'), { rows: pays } = useTable('payments'), { rows: svs } = useTable('services'), { rows: bds } = useTable('budgets')
   const [evo, setEvo] = useState(''), loc = useLocation()
-  useEffect(() => { const id = loc.state?.abrir; if (id && rows.length) { const x = rows.find((r) => r.id === id); if (x) { setP(x); setTab('dados') } } }, [loc.state, rows.length])
+  const aberto = useRef(null) // abre a ficha uma única vez por navegação (vinda da busca)
+  useEffect(() => { const id = loc.state?.abrir; if (id && aberto.current !== loc.key && rows.length) { const x = rows.find((r) => r.id === id); if (x) { aberto.current = loc.key; setP(x); setTab('dados') } } }, [loc.key, loc.state, rows.length])
   const [q, setQ] = useState(''), [p, setP] = useState(null), [tab, setTab] = useState('dados'), [termo, setTermo] = useState(Object.keys(TERMOS)[0])
   const lista = rows.filter((x) => (x.nome + digits(x.whatsapp) + (x.cpf || '')).toLowerCase().includes(q.toLowerCase().trim())).sort((a, b) => a.nome.localeCompare(b.nome))
   const novo = () => { setP({ nome: '', whatsapp: '', cpf: '', nascimento: '', email: '', anamnese: {}, odontograma: {}, observacoes: '' }); setTab('dados') }

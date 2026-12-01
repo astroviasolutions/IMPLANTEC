@@ -16,7 +16,7 @@ export default function TV() {
   const nome = (a) => (pt.find((p) => p.id === a.patient_id)?.nome || a.nome_externo || 'Paciente').split(' ')[0]
   return (
     <div className="min-h-dvh bg-ink text-white p-6 md:p-10 flex flex-col gap-8">
-      <header className="flex items-start justify-between gap-4 flex-wrap"><Logo variant="light" size="md" /><div className="text-right"><div className="text-6xl md:text-7xl font-extrabold tabular-nums">{hm(agora)}</div><div className="text-white/70 capitalize">{agora.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div></div></header>
+      <header className="flex items-start justify-between gap-4 flex-wrap"><Logo variant="light" size="md" /><div className="text-right"><div className="text-6xl md:text-7xl font-extrabold tabular-nums">{hm(agora)}</div><div className="text-white/70 first-letter:uppercase">{agora.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</div></div></header>
       <div className="grid md:grid-cols-2 gap-8 flex-1">
         <section><h2 className="text-gold tracking-[.2em] text-sm font-bold mb-3">EM ATENDIMENTO</h2>
           {atual.length ? atual.map((a) => <div key={a.id} className="bg-white/10 rounded-2xl p-5 mb-3 text-2xl font-bold">{nome(a)}<span className="block text-base font-normal text-white/70">{dn.find((d) => d.id === a.dentist_id)?.nome}</span></div>) : <p className="text-white/50 text-xl">Nenhum atendimento em andamento.</p>}</section>

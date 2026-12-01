@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTable } from '../lib/db'
 import { Modal, Field } from './ui'
 import { brl, FORMAS } from '../lib/util'
@@ -7,6 +7,9 @@ export default function Cobrar({ appointment, onClose, onDone }) {
   const { rows: pt } = useTable('patients'), { rows: sv } = useTable('services'), { rows: dn } = useTable('dentists'), { rows: bds } = useTable('budgets'), { rows: pays, save } = useTable('payments'), { save: saveAp } = useTable('appointments')
   const s = sv.find((x) => x.id === appointment?.service_id)
   const [f, setF] = useState({ patient_id: appointment?.patient_id || '', dentist_id: appointment?.dentist_id || dn[0]?.id, bruto: s ? s.preco : '', desconto: 0, forma: 'pix', parcelas: 1, budget_id: '', obs: s ? s.nome : '' })
+  // O catálogo carrega de forma assíncrona: preenche valor e profissional assim que chegarem.
+  useEffect(() => { if (s && f.bruto === '') setF((x) => ({ ...x, bruto: s.preco, obs: x.obs || s.nome })) }, [s?.id])
+  useEffect(() => { if (!f.dentist_id && dn[0]) setF((x) => ({ ...x, dentist_id: dn[0].id })) }, [dn.length])
   const bruto = Number(f.bruto) || 0, desc = Math.min(Number(f.desconto) || 0, bruto), total = Math.max(0, bruto - desc)
   const orcs = bds.filter((b) => b.patient_id === f.patient_id && ['aberto', 'aprovado'].includes(b.status))
   const jaPago = appointment && pays.some((p) => p.appointment_id === appointment.id)

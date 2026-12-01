@@ -16,7 +16,7 @@ const emit = () => listeners.forEach((f) => f())
 
 export const db = {
   async list(t) {
-    if (DEMO) return load()[t] || []
+    if (DEMO) return [...(load()[t] || [])] // cópia: garante nova referência e re-render
     const { data, error } = await supabase.from(t).select('*'); if (error) throw error; return data
   },
   async upsert(t, row) {
