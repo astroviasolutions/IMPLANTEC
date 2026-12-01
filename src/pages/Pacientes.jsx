@@ -1,5 +1,6 @@
 import { ask, notify } from '../lib/dialog'
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Plus, Search, PenLine } from 'lucide-react'
 import { useTable, db, DEMO, supabase } from '../lib/db'
 import { Modal, Field, PageHead, Empty } from '../components/ui'
@@ -58,7 +59,8 @@ const TERMOS = {
 
 export default function Pacientes() {
   const { rows, save, remove } = useTable('patients'), { rows: terms } = useTable('signed_terms'), { rows: aps } = useTable('appointments'), { rows: pays } = useTable('payments'), { rows: svs } = useTable('services'), { rows: bds } = useTable('budgets')
-  const [evo, setEvo] = useState('')
+  const [evo, setEvo] = useState(''), loc = useLocation()
+  useEffect(() => { const id = loc.state?.abrir; if (id && rows.length) { const x = rows.find((r) => r.id === id); if (x) { setP(x); setTab('dados') } } }, [loc.state, rows.length])
   const [q, setQ] = useState(''), [p, setP] = useState(null), [tab, setTab] = useState('dados'), [termo, setTermo] = useState(Object.keys(TERMOS)[0])
   const lista = rows.filter((x) => (x.nome + digits(x.whatsapp) + (x.cpf || '')).toLowerCase().includes(q.toLowerCase().trim())).sort((a, b) => a.nome.localeCompare(b.nome))
   const novo = () => { setP({ nome: '', whatsapp: '', cpf: '', nascimento: '', email: '', anamnese: {}, odontograma: {}, observacoes: '' }); setTab('dados') }

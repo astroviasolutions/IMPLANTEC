@@ -17,7 +17,7 @@ export const seed = () => {
     svc('Canal (endodontia)', 'Endodontia', 90, 800), svc('Urgência / dor', 'Clínica', 30, 150),
   ],
   patients: [], appointments: [], budgets: [], payments: [], expenses: [], notices: [], signed_terms: [],
-  settings: [], stock_items: [], plans: [], subscriptions: [],
+  settings: [], stock_items: [], plans: [], subscriptions: [], blocks: [], waitlist: [], commission_payments: [], cash_closings: [],
 }
   // Pacientes e movimentação FICTÍCIOS, só para demonstrar o app.
   const [i, o, c] = S.dentists, sv = (n) => S.services.find((x) => x.nome.startsWith(n))
@@ -51,6 +51,11 @@ export const seed = () => {
   S.stock_items = [{ id: uid(), nome: 'Anestésico (tubete)', unidade: 'cx', qtd: 3, minimo: 5 }, { id: uid(), nome: 'Luvas de procedimento M', unidade: 'cx', qtd: 12, minimo: 6 }, { id: uid(), nome: 'Fio de sutura', unidade: 'un', qtd: 20, minimo: 10 }, { id: uid(), nome: 'Resina composta A2', unidade: 'un', qtd: 2, minimo: 2 }]
   const pl = { id: uid(), nome: 'Manutenção ortodôntica mensal', valor: 180, descricao: 'Consulta mensal de manutenção do aparelho' }; S.plans = [pl]
   S.subscriptions = [{ id: uid(), patient_id: f.id, plan_id: pl.id, inicio: at(-60, 9).toISOString().slice(0, 10), status: 'ativo', pagos: [] }]
-  S.notices = [{ id: uid(), titulo: 'Atendimento com hora marcada', texto: 'Urgências: chame a clínica pelo WhatsApp.', ativo: true }]
+  S.settings = [{ chave: 'clinica', valor: { meta_mensal: 8000, fundo_troco: 100, link_agendamento: 'https://claude.ai/artifact/FX9i1D97ZGUjmsF1Z8jXDa', link_avaliacao: '' } }]
+  S.blocks = [{ id: uid(), dentist_id: '', inicio: at(1, 12, 0).toISOString(), fim: at(1, 13, 30).toISOString(), motivo: 'Reunião de equipe' }]
+  S.waitlist = [{ id: uid(), nome: 'Juliana (lista de espera)', whatsapp: '(41) 99999-0006', service_id: sv('Limpeza').id, obs: 'Prefere manhã', criado_em: at(-1, 9).toISOString() }]
+  S.commission_payments = [{ id: uid(), dentist_id: c.id, tipo: 'vale', valor: 100, data: at(-2, 9).toISOString().slice(0, 10), obs: 'Adiantamento' }]
+  S.expenses.push({ id: uid(), descricao: 'Internet e telefone', categoria: 'Fixa', valor: 220, data: at(5, 9).toISOString().slice(0, 10), pago: false }, { id: uid(), descricao: 'Compra de materiais', categoria: 'Materiais', valor: 480, data: at(-3, 9).toISOString().slice(0, 10), pago: false })
+  S.notices = [{ id: uid(), titulo: 'Atendimento com hora marcada', texto: 'Urgências: chame a clínica pelo WhatsApp.', ativo: true, site: true, popup: false }]
   return S
 }

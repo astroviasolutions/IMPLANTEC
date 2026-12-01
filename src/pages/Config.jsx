@@ -6,7 +6,7 @@ import { useClinica, DEFAULTS } from '../lib/settings'
 import { Modal, Field, PageHead } from '../components/ui'
 import { brl } from '../lib/util'
 
-const TABELAS = ['dentists', 'services', 'patients', 'appointments', 'budgets', 'payments', 'expenses', 'notices', 'signed_terms', 'stock_items', 'plans', 'subscriptions', 'settings']
+const TABELAS = ['dentists', 'services', 'patients', 'appointments', 'budgets', 'payments', 'expenses', 'notices', 'signed_terms', 'stock_items', 'plans', 'subscriptions', 'blocks', 'waitlist', 'commission_payments', 'cash_closings', 'settings']
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
 function Lista({ titulo, tabela, vazio, campos, render }) {
@@ -29,6 +29,10 @@ function Clinica({ cfg, saveCfg }) {
     <div className="grid sm:grid-cols-2 gap-x-3"><Field label="WhatsApp da clínica"><input className="input" inputMode="tel" value={f.whatsapp} onChange={set('whatsapp')} /></Field>
       <Field label="Retorno após (meses sem consulta)"><input className="input" type="number" min="1" max="36" value={f.retorno_meses} onChange={set('retorno_meses')} /></Field></div>
     <Field label="Endereço (aparece no site)"><input className="input" value={f.endereco} onChange={set('endereco')} /></Field>
+    <div className="grid sm:grid-cols-2 gap-x-3"><Field label="Meta de receita mensal (R$)"><input className="input" type="number" min="0" step="100" value={f.meta_mensal} onChange={set('meta_mensal')} /></Field>
+      <Field label="Fundo de troco do caixa (R$)"><input className="input" type="number" min="0" step="10" value={f.fundo_troco} onChange={set('fundo_troco')} /></Field></div>
+    <Field label="Link do agendamento online (vira QR code na TV)"><input className="input" type="url" placeholder="https://" value={f.link_agendamento} onChange={set('link_agendamento')} /></Field>
+    <Field label="Link de avaliação no Google (usado no pedido de avaliação)"><input className="input" type="url" placeholder="https://g.page/…" value={f.link_avaliacao} onChange={set('link_avaliacao')} /></Field>
     <label className="flex items-center gap-2 text-sm mb-4"><input type="checkbox" checked={f.estoque_alerta} onChange={(e) => setF({ ...f, estoque_alerta: e.target.checked })} />Avisar no painel quando o estoque ficar abaixo do mínimo</label>
     <button className="btn btn-primary">Salvar</button></form>)
 }
@@ -57,10 +61,10 @@ function Online({ cfg, saveCfg }) {
 
 function Mensagens({ cfg, saveCfg }) {
   const [f, setF] = useState(cfg)
-  const campos = [['msg_confirma', 'Confirmação de consulta', '{nome} {procedimento} {clinica} {data} {hora}'], ['msg_retorno', 'Chamada de retorno', '{nome} {clinica}'], ['msg_aniversario', 'Aniversário', '{nome} {clinica}']]
+  const campos = [['msg_confirma', 'Confirmação de consulta', '{nome} {procedimento} {clinica} {data} {hora}'], ['msg_avaliacao', 'Pedido de avaliação (após atendimento)', '{nome} {clinica} {link}'], ['msg_retorno', 'Chamada de retorno', '{nome} {clinica}'], ['msg_aniversario', 'Aniversário', '{nome} {clinica}']]
   return (<form onSubmit={async (e) => { e.preventDefault(); await saveCfg(f); notify('Mensagens salvas.') }} className="card p-5 max-w-2xl">
     {campos.map(([k, l, v]) => <Field key={k} label={l}><textarea rows={3} className="input" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /><span className="text-[11px] text-slate-500">Variáveis: {v}</span></Field>)}
-    <div className="flex gap-2"><button className="btn btn-primary">Salvar</button><button type="button" className="btn btn-ghost" onClick={() => setF({ ...f, msg_confirma: DEFAULTS.msg_confirma, msg_retorno: DEFAULTS.msg_retorno, msg_aniversario: DEFAULTS.msg_aniversario })}>Restaurar padrão</button></div></form>)
+    <div className="flex gap-2"><button className="btn btn-primary">Salvar</button><button type="button" className="btn btn-ghost" onClick={() => setF({ ...f, msg_confirma: DEFAULTS.msg_confirma, msg_retorno: DEFAULTS.msg_retorno, msg_aniversario: DEFAULTS.msg_aniversario, msg_avaliacao: DEFAULTS.msg_avaliacao })}>Restaurar padrão</button></div></form>)
 }
 
 function Dados() {

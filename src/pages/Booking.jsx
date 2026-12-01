@@ -7,7 +7,7 @@ import { brl, digits, hm, mkDate, pad, ymd } from '../lib/util'
 import { useClinica, toMin } from '../lib/settings'
 
 async function ocupados(dentistId, dia) {
-  if (DEMO) { const a = await db.list('appointments'); return a.filter((x) => x.dentist_id === dentistId && !['cancelado', 'faltou'].includes(x.status) && ymd(new Date(x.inicio)) === dia).map((x) => [new Date(x.inicio), new Date(x.fim)]) }
+  if (DEMO) { const [a, b] = await Promise.all([db.list('appointments'), db.list('blocks')]); return [...a.filter((x) => x.dentist_id === dentistId && !['cancelado', 'faltou'].includes(x.status)), ...b.filter((x) => !x.dentist_id || x.dentist_id === dentistId)].filter((x) => ymd(new Date(x.inicio)) === dia).map((x) => [new Date(x.inicio), new Date(x.fim)]) }
   const { data } = await supabase.rpc('horarios_ocupados', { p_dentist: dentistId, p_dia: dia }); return (data || []).map((x) => [new Date(x.inicio), new Date(x.fim)])
 }
 export default function Booking() {
@@ -54,7 +54,7 @@ export default function Booking() {
       </header>
       <main className="max-w-2xl mx-auto px-4 -mt-6 pb-16 relative">
         {DEMO && <div className="card p-4 mb-3 border-gold bg-amber-50 flex flex-wrap items-center gap-3 justify-between"><span className="text-sm"><b>Demonstração.</b> Você está vendo o site do paciente. O painel de gestão tem dados fictícios.</span><Link to="/login" className="btn btn-primary">Entrar na área de gestão →</Link></div>}
-        {notices.filter((n) => n.ativo).map((n) => <div key={n.id} className="card p-4 mb-3 border-gold/60"><b>{n.titulo}</b><p className="text-sm text-slate-600">{n.texto}</p></div>)}
+        {notices.filter((n) => n.ativo && n.site !== false).map((n) => <div key={n.id} className="card p-4 mb-3 border-gold/60"><b>{n.titulo}</b><p className="text-sm text-slate-600">{n.texto}</p></div>)}
         <div className="card p-5 rise">
           {done ? (
             <div className="text-center py-6"><div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 grid place-items-center mb-3"><Check className="text-emerald-700" /></div>
